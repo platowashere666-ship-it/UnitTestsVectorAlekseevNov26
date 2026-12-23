@@ -2,39 +2,40 @@ package ru.academits.alekseev.vector;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class VectorTest {
+    private static final double DELTA = 1e-10;
+
+    private static void assertVectorEquals(Vector vector, int expectedSize, double... expectedComponents) {
+        assertEquals(expectedSize, vector.getSize(), "Неверный размер вектора");
+        assertEquals(expectedSize, expectedComponents.length, "Длина expectedComponents не совпадает с expectedSize");
+
+        for (int i = 0; i < expectedSize; i++) {
+            assertEquals(expectedComponents[i], vector.getComponent(i), DELTA,
+                    "Неверная компонента с индексом: " + i);
+        }
+    }
+
     @Test
     void constructor_SizeIsEqualToArrayLength_CreatesVectorWithCorrectComponents() {
         Vector vector = new Vector(3, new double[]{1.0, 2.0, 3.0});
 
-        assertEquals(3, vector.getSize());
-        assertEquals(1.0, vector.getComponent(0));
-        assertEquals(2.0, vector.getComponent(1));
-        assertEquals(3.0, vector.getComponent(2));
+        assertVectorEquals(vector, 3, 1.0, 2.0, 3.0);
     }
 
     @Test
     void constructor_SizeIsGreaterThanArrayLength_CreatesVectorWithCorrectComponents() {
         Vector vector = new Vector(5, new double[]{1.0, 2.0});
 
-        assertEquals(5, vector.getSize());
-        assertEquals(1.0, vector.getComponent(0));
-        assertEquals(2.0, vector.getComponent(1));
-        assertEquals(0.0, vector.getComponent(2));
-        assertEquals(0.0, vector.getComponent(3));
-        assertEquals(0.0, vector.getComponent(4));
+        assertVectorEquals(vector, 5, 1.0, 2.0, 0.0, 0.0, 0.0);
     }
 
     @Test
     void constructor_SizeIsLessThanArrayLength_CreatesVectorWithCorrectComponents() {
         Vector vector = new Vector(2, new double[]{1.0, 2.0, 3.0, 4.0});
 
-        assertEquals(2, vector.getSize());
-        assertEquals(1.0, vector.getComponent(0));
-        assertEquals(2.0, vector.getComponent(1));
+        assertVectorEquals(vector, 2, 1.0, 2.0);
     }
 
     @Test
@@ -59,25 +60,26 @@ class VectorTest {
 
         vector1.add(vector2);
 
-        assertEquals(3, vector1.getSize());
-        assertEquals(5.0, vector1.getComponent(0));
-        assertEquals(7.0, vector1.getComponent(1));
-        assertEquals(9.0, vector1.getComponent(2));
+        assertVectorEquals(vector1, 3, 5.0, 7.0, 9.0);
     }
 
     @Test
-    void add_VectorsOfDifferentSize_AddsComponentsCorrectly() {
+    void add_FirstVectorSmaller_AddsComponentsCorrectly() {
         Vector vector1 = new Vector(3, new double[]{1.0, 2.0, 3.0});
         Vector vector2 = new Vector(6, new double[]{4.0, 5.0, 6.0, 8.0, 9.0, 10.0});
 
         vector1.add(vector2);
 
-        assertEquals(6, vector1.getSize());
-        assertEquals(5.0, vector1.getComponent(0));
-        assertEquals(7.0, vector1.getComponent(1));
-        assertEquals(9.0, vector1.getComponent(2));
-        assertEquals(8.0, vector1.getComponent(3));
-        assertEquals(9.0, vector1.getComponent(4));
-        assertEquals(10.0, vector1.getComponent(5));
+        assertVectorEquals(vector1, 6, 5.0, 7.0, 9.0, 8.0, 9.0, 10.0);
+    }
+
+    @Test
+    void add_FirstVectorLarger_AddsComponentsCorrectly() {
+        Vector vector1 = new Vector(3, new double[]{1.0, 2.0, 3.0});
+        Vector vector2 = new Vector(2, new double[]{3.0, 4.0});
+
+        vector1.add(vector2);
+
+        assertVectorEquals(vector1, 3, 4.0, 6.0, 3.0);
     }
 }
