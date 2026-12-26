@@ -1,7 +1,6 @@
 package ru.academits.alekseev.vector;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.function.Executable;
 
 import java.util.stream.IntStream;
 
@@ -15,10 +14,9 @@ class VectorTest {
         assertEquals(expectedSize, expectedComponents.length, "Длина expectedComponents не совпадает с expectedSize");
 
         assertAll(IntStream.range(0, expectedSize)
-                .mapToObj(i -> (Executable) () ->
+                .mapToObj(i -> () ->
                         assertEquals(expectedComponents[i], vector.getComponent(i), DELTA,
-                                "Неверная компонента с индексом: " + i))
-                .toArray(Executable[]::new));
+                                "Неверная компонента с индексом: " + i)));
     }
 
     @Test
